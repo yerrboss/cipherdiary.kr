@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Encrypted Diary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.10);
+      --shadow-subtle: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0, transparent 55%),
+                  radial-gradient(circle at bottom right, #ddd6fe 0, transparent 50%),
+                  var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 880px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: conic-gradient(from 210deg, #2563eb, #4f46e5, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45);
+    }
+
+    .brand-mark span {
+      font-size: 16px;
+      color: #f9fafb;
+      font-weight: 600;
+    }
+
+    .brand-text-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-text-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-meta strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .lang-toggle button.active {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      backdrop-filter: blur(16px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card-timestamp {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-main);
+      background-color: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35);
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      background-color: #f9fafb;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="password"]::placeholder {
+      color: #9ca3af;
+    }
+
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    button.primary {
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+      white-space: nowrap;
+    }
+
+    button.primary span.icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(37, 99, 235, 0.55);
+    }
+
+    button.primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+    }
+
+    .entries-wrapper {
+      margin-top: 24px;
+    }
+
+    .entries-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .entries-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .entries-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .entry {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .entry-date {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .entry-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .entry-body {
+      font-family: "JetBrains Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #111827;
+      word-break: break-all;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #0b1120;
+      color: #e5e7eb;
+    }
+
+    .entry-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .entry-tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-meta {
+        text-align: left;
+      }
+      .card {
+        padding: 16px 14px 12px;
+      }
+      .card-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      button.primary {
+        justify-content: center;
+        width: 100%;
+      }
+      .hint {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">
+          <span>Ø</span>
+        </div>
+        <div>
+          <div class="brand-text-title">CipherDiary</div>
+          <div class="brand-text-sub" id="txt-brand-sub">
+            Write in any language, keep it for your eyes only.
+          </div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <strong>Today</strong>
+        <span id="current-datetime">—</span>
+        <div class="lang-toggle" style="margin-top: 4px;">
+          <button id="lang-en" class="active" type="button">EN</button> ·
+          <button id="lang-ko" type="button">한국어</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="txt-new-entry">New entry</div>
+            <div class="card-subtitle" id="txt-subtitle">
+              Your text stays in your browser until it’s encrypted.
+            </div>
+          </div>
+          <div class="card-timestamp">
+            <span id="current-time-short">—</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="entry" id="label-entry">Diary text</label>
+          <textarea
+            id="entry"
+            placeholder="Write your thoughts here… Use any language you like."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="key" id="label-key">Encryption key (only you know this)</label>
+          <input
+            id="key"
+            type="password"
+            placeholder="Choose a strong passphrase"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="card-footer">
+          <div class="hint" id="txt-hint">
+            The text will be encrypted before it is stored or shown below.<br />
+            Keep your key safe — without it you cannot decrypt old entries.
+          </div>
+          <button class="primary" id="submit-btn">
+            <span class="icon">⟡</span>
+            <span id="btn-submit-text">Encrypt &amp; Post</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="entries-wrapper">
+        <div class="entries-header">
+          <div class="entries-title" id="txt-entries-title">Encrypted entries</div>
+          <div class="entries-meta" id="txt-entries-meta">
+            Preview only – ciphertext, date &amp; time
+          </div>
+        </div>
+
+        <!-- Example static entry (optional) -->
+        <!--
+        <article class="entry">
+          <div class="entry-header">
+            <span class="entry-date">2026‑01‑29</span>
+            <span class="entry-time">17:04 KST</span>
+          </div>
+          <div class="entry-body">
+            9b4f83a9a7e2c4f9d1ac0e7c… (ciphertext sample)
+          </div>
+          <div class="entry-tag">
+            <span class="entry-tag-dot"></span>
+            AES‑encrypted · sample
+          </div>
+        </article>
+        -->
+
+        <!-- New entries will be appended here by JS -->
+        <div id="entries-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ===== UI text translations (EN / KO) =====
+    const uiTexts = {
+      en: {
+        brandSub: "Write in any language, keep it for your eyes only.",
+        newEntry: "New entry",
+        subtitle: "Your text stays in your browser until it’s encrypted.",
+        labelEntry: "Diary text",
+        labelKey: "Encryption key (only you know this)",
+        hint: "The text will be encrypted before it is stored or shown below.\nKeep your key safe — without it you cannot decrypt old entries.",
+        submit: "Encrypt & Post",
+        entriesTitle: "Encrypted entries",
+        entriesMeta: "Preview only – ciphertext, date & time",
+      },
+      ko: {
+        brandSub: "원하는 언어로 작성하고, 본인만 볼 수 있게 보관하세요.",
+        newEntry: "새 일기",
+        subtitle: "텍스트는 암호화되기 전까지 브라우저 안에만 머무릅니다.",
+        labelEntry: "일기 내용",
+        labelKey: "암호 키 (작성자만 알고 있는 비밀번호)",
+        hint: "텍스트는 저장되거나 아래에 표시되기 전에 먼저 암호화됩니다.\n비밀번호를 꼭 기억하세요. 잊어버리면 이전 일기를 복호화할 수 없습니다.",
+        submit: "암호화 후 게시",
+        entriesTitle: "암호화된 글",
+        entriesMeta: "미리보기 – 암호문, 날짜와 시간",
+      },
+    };
+
+    function applyLanguage(lang) {
+      const t = uiTexts[lang];
+      if (!t) return;
+
+      const byId = (id) => document.getElementById(id);
+
+      const elBrandSub = byId("txt-brand-sub");
+      const elNewEntry = byId("txt-new-entry");
+      const elSubtitle = byId("txt-subtitle");
+      const elLabelEntry = byId("label-entry");
+      const elLabelKey = byId("label-key");
+      const elHint = byId("txt-hint");
+      const elSubmit = byId("btn-submit-text");
+      const elEntriesTitle = byId("txt-entries-title");
+      const elEntriesMeta = byId("txt-entries-meta");
+
+      if (elBrandSub) elBrandSub.textContent = t.brandSub;
+      if (elNewEntry) elNewEntry.textContent = t.newEntry;
+      if (elSubtitle) elSubtitle.textContent = t.subtitle;
+      if (elLabelEntry) elLabelEntry.textContent = t.labelEntry;
+      if (elLabelKey) elLabelKey.textContent = t.labelKey;
+      if (elHint) elHint.textContent = t.hint;
+      if (elSubmit) elSubmit.textContent = t.submit;
+      if (elEntriesTitle) elEntriesTitle.textContent = t.entriesTitle;
+      if (elEntriesMeta) elEntriesMeta.textContent = t.entriesMeta;
+
+      const btnEn = document.getElementById("lang-en");
+      const btnKo = document.getElementById("lang-ko");
+      if (btnEn && btnKo) {
+        btnEn.classList.toggle("active", lang === "en");
+        btnKo.classList.toggle("active", lang === "ko");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const btnEn = document.getElementById("lang-en");
+      const btnKo = document.getElementById("lang-ko");
+      if (btnEn) btnEn.addEventListener("click", () => applyLanguage("en"));
+      if (btnKo) btnKo.addEventListener("click", () => applyLanguage("ko"));
+      applyLanguage("en");
+    });
+
+    // ===== Time display for header/card =====
+    function updateTime() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+
+      const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+        now.getDate()
+      )}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const currentDatetime = document.getElementById("current-datetime");
+      const currentTimeShort = document.getElementById("current-time-short");
+
+      if (currentDatetime) {
+        currentDatetime.textContent = `${dateStr} · ${timeStr}`;
+      }
+      if (currentTimeShort) {
+        currentTimeShort.textContent = timeStr;
+      }
+    }
+    updateTime();
+    setInterval(updateTime, 30_000);
+
+    // ===== Helpers: encoding / decoding =====
+    function strToArrayBuffer(str) {
+      return new TextEncoder().encode(str);
+    }
+
+    function arrayBufferToStr(buf) {
+      return new TextDecoder().decode(buf);
+    }
+
+    function toBase64(bytes) {
+      return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    }
+
+    function fromBase64(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    // ===== Crypto helpers =====
+    async function deriveKey(passphrase, salt) {
+      const passphraseKey = await crypto.subtle.importKey(
+        "raw",
+        strToArrayBuffer(passphrase),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: salt,
+          iterations: 120000,
+          hash: "SHA-256",
+        },
+        passphraseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptEntry(plainText, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(passphrase, salt);
+
+      const cipherBuffer = await crypto.subtle.encrypt(
+        {
+          name: "AES-GCM",
+          iv: iv,
+        },
+        key,
+        strToArrayBuffer(plainText)
+      );
+
+      return {
+        ciphertext: toBase64(cipherBuffer),
+        iv: toBase64(iv),
+        salt: toBase64(salt),
+      };
+    }
+
+    async function decryptEntry(ciphertextB64, ivB64, saltB64, passphrase) {
+      const iv = new Uint8Array(fromBase64(ivB64));
+      const salt = new Uint8Array(fromBase64(saltB64));
+      const key = await deriveKey(passphrase, salt);
+
+      const cipherBytes = fromBase64(ciphertextB64);
+      const plainBuffer = await crypto.subtle.decrypt(
+        {
+          name: "AES-GCM",
+          iv: iv,
+        },
+        key,
+        cipherBytes
+      );
+
+      return arrayBufferToStr(plainBuffer);
+    }
+
+    // ===== In-memory storage =====
+    const diaryEntries = []; // {id, date, time, ciphertext, iv, salt}
+
+    function nowStrings() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+        now.getDate()
+      )}`;
+      const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      return { date, time };
+    }
+
+    function renderEntry(entry) {
+      const entriesContainer = document.getElementById("entries-container");
+      if (!entriesContainer) return;
+
+      const article = document.createElement("article");
+      article.className = "entry";
+      article.dataset.entryId = entry.id;
+
+      article.innerHTML = `
+        <div class="entry-header">
+          <span class="entry-date">${entry.date}</span>
+          <span class="entry-time">${entry.time}</span>
+        </div>
+        <div class="entry-body"
+             data-cipher="${entry.ciphertext}"
+             data-iv="${entry.iv}"
+             data-salt="${entry.salt}">
+          ${entry.ciphertext}
+        </div>
+        <div class="entry-tag">
+          <span class="entry-tag-dot"></span>
+          <span class="entry-tag-label">Encrypted</span>
+          <button type="button" class="entry-decrypt-btn" style="
+            margin-left: 8px;
+            border: none;
+            background: transparent;
+            color: #93c5fd;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+          ">Decrypt</button>
+          <button type="button" class="entry-edit-btn" style="
+            margin-left: 12px;
+            border: none;
+            background: transparent;
+            color: #a5b4fc;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+          ">Edit</button>
+          <button type="button" class="entry-delete-btn" style="
+            margin-left: 12px;
+            border: none;
+            background: transparent;
+            color: #fca5a5;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+          ">Delete</button>
+        </div>
+        <div class="entry-decrypted" style="
+          display: none;
+          margin-top: 6px;
+          padding: 8px 9px;
+          border-radius: 8px;
+          background: #f9fafb;
+          border: 1px dashed #cbd5f5;
+          font-size: 13px;
+          line-height: 1.4;
+          white-space: pre-wrap;
+        "></div>
+        <div class="entry-edit-area" style="
+          display: none;
+          margin-top: 6px;
+          padding: 8px 9px;
+          border-radius: 8px;
+          background: #f9fafb;
+          border: 1px solid #cbd5f5;
+        ">
+          <textarea class="entry-edit-text" style="
+            width: 100%;
+            min-height: 100px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.4;
+            padding: 8px 9px;
+            resize: vertical;
+          "></textarea>
+          <div style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 6px;
+          ">
+            <button type="button" class="entry-edit-cancel" style="
+              border-radius: 999px;
+              border: 1px solid #d1d5db;
+              background: #ffffff;
+              font-size: 12px;
+              padding: 4px 10px;
+              cursor: pointer;
+            ">Cancel</button>
+            <button type="button" class="entry-edit-save" style="
+              border-radius: 999px;
+              border: none;
+              background: linear-gradient(135deg, #2563eb, #4f46e5);
+              color: #f9fafb;
+              font-size: 12px;
+              padding: 4px 12px;
+              cursor: pointer;
+            ">Save</button>
+          </div>
+        </div>
+      `;
+
+      entriesContainer.prepend(article);
+    }
+
+    // ===== Attach behavior =====
+    (function attachDiaryLogic() {
+      const entryEl = document.getElementById("entry");
+      const keyEl = document.getElementById("key");
+      const submitBtn = document.getElementById("submit-btn");
+      const entriesContainer = document.getElementById("entries-container");
+
+      if (!entryEl || !keyEl || !submitBtn || !entriesContainer) return;
+
+      submitBtn.addEventListener("click", async () => {
+        const text = entryEl.value.trim();
+        const pass = keyEl.value;
+
+        if (!text) {
+          alert("Please write something before encrypting.");
+          return;
+        }
+        if (!pass) {
+          alert("Please enter an encryption key (passphrase).");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.7";
+
+        try {
+          const { ciphertext, iv, salt } = await encryptEntry(text, pass);
+          const { date, time } = nowStrings();
+          const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+
+          const entry = { id, date, time, ciphertext, iv, salt };
+          diaryEntries.push(entry);
+          renderEntry(entry);
+
+          entryEl.value = "";
+        } catch (err) {
+          console.error(err);
+          alert("Encryption failed in the browser.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "1";
+        }
+      });
+
+      entriesContainer.addEventListener("click", async (e) => {
+        const decryptBtn = e.target.closest(".entry-decrypt-btn");
+        const deleteBtn = e.target.closest(".entry-delete-btn");
+        const editBtn = e.target.closest(".entry-edit-btn");
+        const editSaveBtn = e.target.closest(".entry-edit-save");
+        const editCancelBtn = e.target.closest(".entry-edit-cancel");
+
+        const entryElCard = e.target.closest(".entry");
+        if (!entryElCard) return;
+
+        const entryId = entryElCard.dataset.entryId;
+        const body = entryElCard.querySelector(".entry-body");
+        const decryptedBox = entryElCard.querySelector(".entry-decrypted");
+        const editArea = entryElCard.querySelector(".entry-edit-area");
+        const editText = entryElCard.querySelector(".entry-edit-text");
+
+        if (decryptBtn) {
+          const ciphertext = body.getAttribute("data-cipher");
+          const iv = body.getAttribute("data-iv");
+          const salt = body.getAttribute("data-salt");
+
+          const pass = prompt("Enter your encryption key to decrypt this entry:");
+          if (!pass) return;
+
+          decryptBtn.textContent = "Decrypting…";
+          decryptBtn.disabled = true;
+
+          try {
+            const plain = await decryptEntry(ciphertext, iv, salt, pass);
+            decryptedBox.textContent = plain;
+            decryptedBox.style.display = "block";
+          } catch (err) {
+            console.error(err);
+            alert("Could not decrypt with this key.");
+          } finally {
+            decryptBtn.textContent = "Decrypt";
+            decryptBtn.disabled = false;
+          }
+        }
+
+        if (deleteBtn) {
+          const confirmed = confirm("Delete this entry? This cannot be undone.");
+          if (!confirmed) return;
+
+          const idx = diaryEntries.findIndex((e) => e.id === entryId);
+          if (idx !== -1) diaryEntries.splice(idx, 1);
+          entryElCard.remove();
+        }
+
+        if (editBtn) {
+          const ciphertext = body.getAttribute("data-cipher");
+          const iv = body.getAttribute("data-iv");
+          const salt = body.getAttribute("data-salt");
+
+          const pass = prompt("Enter your encryption key to edit this entry:");
+          if (!pass) return;
+
+          editBtn.textContent = "Decrypting…";
+          editBtn.disabled = true;
+
+          try {
+            const plain = await decryptEntry(ciphertext, iv, salt, pass);
+
+            editText.value = plain;
+            editArea.style.display = "block";
+            decryptedBox.style.display = "none";
+
+            entryElCard.dataset.editPass = pass;
+          } catch (err) {
+            console.error(err);
+            alert("Could not decrypt with this key, so edit is not possible.");
+          } finally {
+            editBtn.textContent = "Edit";
+            editBtn.disabled = false;
+          }
+        }
+
+        if (editCancelBtn) {
+          editArea.style.display = "none";
+          entryElCard.dataset.editPass = "";
+        }
+
+        if (editSaveBtn) {
+          const newText = editText.value;
+          const pass = entryElCard.dataset.editPass || "";
+
+          if (!pass) {
+            alert("Missing encryption key for this edit. Try editing again.");
+            return;
+          }
+
+          editSaveBtn.textContent = "Saving…";
+          editSaveBtn.disabled = true;
+
+          (async () => {
+            try {
+              const { ciphertext: newCipher, iv: newIv, salt: newSalt } =
+                await encryptEntry(newText, pass);
+
+              const idx = diaryEntries.findIndex((e) => e.id === entryId);
+              if (idx !== -1) {
+                diaryEntries[idx].ciphertext = newCipher;
+                diaryEntries[idx].iv = newIv;
+                diaryEntries[idx].salt = newSalt;
+              }
+
+              body.textContent = newCipher;
+              body.setAttribute("data-cipher", newCipher);
+              body.setAttribute("data-iv", newIv);
+              body.setAttribute("data-salt", newSalt);
+
+              decryptedBox.textContent = newText;
+              decryptedBox.style.display = "block";
+
+              editArea.style.display = "none";
+              entryElCard.dataset.editPass = "";
+            } catch (err) {
+              console.error(err);
+              alert("Re-encryption failed.");
+            } finally {
+              editSaveBtn.textContent = "Save";
+              editSaveBtn.disabled = false;
+            }
+          })();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
